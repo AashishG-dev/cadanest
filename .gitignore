@@ -1,0 +1,26 @@
+# Python & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.log
+
+# Cadanest Cache & Temp
+.cadanest/
+.cadanest_cache/
+freecad_portable/
+FreeCAD_*/
+*.tmp
+*.env
+output_test.pdf
+
+# Distribution & Installer Output
+dist/
+dist-installer/
+release/
+out/
+
+# Ephemeral Test Artifacts (keep .gitkeep)
+tests/output/*
+!tests/output/.gitkeep
+tests/output_batch/*
+!tests/output_batch/.gitkeep

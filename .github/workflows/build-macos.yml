@@ -1,0 +1,52 @@
+name: Build macOS Installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version tag (e.g. 1.0.0)"
+        required: false
+        default: "1.0.0"
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+
+jobs:
+  build-macos-arm64:
+    name: Build CADANEST macOS DMG (Apple Silicon arm64)
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Micromamba
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          micromamba-version: "latest"
+          cache-downloads: true
+
+      - name: Create bundled Python + OpenCASCADE + PySide6 environment
+        shell: bash -el {0}
+        run: |
+          mkdir -p dist-macos/CADANEST.app/Contents/Resources
+          micromamba create -y \
+            -p dist-macos/CADANEST.app/Contents/Resources/env \
+            -f packaging/macos/environment.yml
+
+      - name: Build CADANEST.app and DMG installer
+        shell: bash -el {0}
+        run: |
+          VERSION="${{ github.event.inputs.version || '1.0.0' }}"
+          chmod +x packaging/macos/build_macos_dmg.sh packaging/macos/launcher.sh
+          bash packaging/macos/build_macos_dmg.sh "$VERSION" "arm64"
+
+      - name: Upload macOS DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cadanest-macOS-arm64-DMG
+          path: dist-installer/*.dmg
+          retention-days: 30
